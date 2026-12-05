@@ -43,6 +43,8 @@
 
 ## 权重文件
 
+下载地址（公开，无需 token）：**<https://huggingface.co/lilinaty/cuc-zc-IAGD>**，目录 `checkpoints/{electronics,beauty,fashion,home}/seed<id>/`。
+
 每颗 `checkpoints/<domain>/seed<id>/`：
 
 - `berttriplet.pt` — 参数  

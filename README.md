@@ -11,7 +11,7 @@ IAGD extracts **(aspect, opinion, sentiment)** triplets — including **implicit
 - Benchmark: DMASTE (Xu et al., ACL Findings 2023), 4 domains
 - Method highlights: table-filling grid with `[CLS]`/`[SEP]` implicit slots, LLM cue residual injection, Top-K sparse multi-hop diffusion
 - Training protocol in the paper: 4 domains × 5 seeds, one frozen hyper-parameter set
-- Checkpoints: 20 released on [Hugging Face](https://huggingface.co/lilinaty/cuc-zc-IAGD)
+- Checkpoints: 20 released on [Hugging Face](https://huggingface.co/lilinaty/cuc-zc-IAGD) (public)
 
 **[中文说明（Chinese README）](docs/README_zh.md)**
 
@@ -114,7 +114,7 @@ checkpoints/          → hosted on Hugging Face (see below)
 
 ## Checkpoints
 
-All 20 standard-suite checkpoints are hosted at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** under `checkpoints/`.
+All 20 standard-suite checkpoints are hosted at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** (public, anonymous download) under `checkpoints/`.
 
 **Model summary:**
 
@@ -123,7 +123,7 @@ All 20 standard-suite checkpoints are hosted at **<https://huggingface.co/lilina
 | Architecture | IAGD = DeBERTa-v3-base encoder + LLM-cue mask injection + hybrid sparse graph diffusion + 10-class table-filling head |
 | Parameters | **186.62 M** |
 | Precision / file size | FP32, `berttriplet.pt` ≈ 717 MB per checkpoint |
-| Checkpoints | `checkpoints/<domain>/seed{0,1,42,49,1000}/` — 4 domains × 5 seeds |
+| Checkpoints | `checkpoints/{electronics,beauty,fashion,home}/seed{0,1,42,49,1000}/` — 4 domains × 5 seeds |
 | Per-checkpoint files | `berttriplet.pt`, `run_config.json`, `dual_f1.json` (keepall + legacy F1), `model_card_stub.json`, `training_metrics_*.json` |
 | Training config | frozen: α=0.15, K=20, T=10, lr 5e-4 / DeBERTa 2e-5, wd 0, batch 2×2, 60 epochs |
 | Input | token grid + `llm_feature` cue vectors (768-d), max seq len 512 |
@@ -143,7 +143,7 @@ huggingface-cli download lilinaty/cuc-zc-IAGD \
   --local-dir ./iagd-ckpts
 ```
 
-In Python: `from huggingface_hub import hf_hub_download; hf_hub_download("lilinaty/cuc-zc-IAGD", "checkpoints/electronics/seed0/berttriplet.pt")`. Then point `--model_dir` of `eval_f1.py` at the downloaded `checkpoints/electronics/seed0` directory. Note: the checkpoints are state-dict-pickled full models (`torch.load(..., weights_only=False)`); per-file keepall/legacy F1 is in each `dual_f1.json`.
+In Python: `from huggingface_hub import hf_hub_download; hf_hub_download("lilinaty/cuc-zc-IAGD", "checkpoints/electronics/seed0/berttriplet.pt")`. Then point `--model_dir` of `eval_f1.py` at the downloaded `checkpoints/electronics/seed0` directory. Note: the checkpoints are state-dict-pickled full models (`torch.load(..., weights_only=False)`); per-file keepall/legacy F1 is in each `dual_f1.json`. The repo is public — no token needed.
 
 ## Requirements
 

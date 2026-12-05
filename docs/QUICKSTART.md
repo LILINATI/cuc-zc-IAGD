@@ -11,14 +11,17 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 bash scripts/link_local_data.sh          # 或按 data/README.md 自备 DM + DeBERTa
-# 权重：本机已有则
-bash scripts/populate_checkpoints.sh
-# Beauty 若缺：bash scripts/sync_beauty_checkpoints.sh
+# 权重（HF 公开，无需 token）：
+huggingface-cli download lilinaty/cuc-zc-IAGD \
+  --include "checkpoints/*" --local-dir .     # 约 14 GB
+# 或只下所需域，例如：
+huggingface-cli download lilinaty/cuc-zc-IAGD \
+  --include "checkpoints/electronics/*" --local-dir .
 ```
 
 需要：
 
-- `data/DM/<domain>/{train,dev,test}.json` 与对应 `llm_feature/`
+- `data/DM/<domain>/{train,dev,test}.json` 与对应 `llm_feature/`（Beauty 数据目录为 `data/DM/Beauty`，HF 权重目录为小写 `beauty`）
 - `data/local/deberta-v3-base/`（`microsoft/deberta-v3-base`）
 - `checkpoints/<domain>/seed*/berttriplet.pt`（复现主表时）
 

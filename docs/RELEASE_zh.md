@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 |----|-----|
-| domains | `electronics`, `fashion`, `home`, `Beauty` |
+| domains | `electronics`, `fashion`, `home`, `beauty` |
 | seeds | `0`, `1`, `42`, `49`, `1000` |
 | ppr_alpha (γ) | 0.15 |
 | topk (K) | 20 |
@@ -50,7 +50,7 @@ iagd_release/
 | 域 | 源路径 |
 |----|--------|
 | electronics / fashion / home | `retune/runs/main_5seeds_20261127_122944/<domain>/seed*/` |
-| Beauty | 远程 `…/runs/beauty_main5_20261203/Beauty/seed*/` → 同步到本目录 |
+| Beauty | 远程 `…/runs/beauty_main5_20261203/Beauty/seed*/` → 同步到本目录（本地目录名用小写 `beauty`，HF 同步） |
 
 每颗目录含：`berttriplet.pt`、`run_config.json`、可选 `dual_f1.json` / `training_metrics_*.json`。
 

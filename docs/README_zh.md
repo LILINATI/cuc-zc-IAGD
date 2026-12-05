@@ -94,7 +94,7 @@ IAGD 对最强开源基线（Span-ASTE，修复协议 Macro）：**47.69 → 53.
 
 ## 权重（Hugging Face 可下载）
 
-20 个标准套权重托管在 **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** 的 `checkpoints/` 下。
+20 个标准套权重托管在 **<https://huggingface.co/lilinaty/cuc-zc-IAGD>**（已公开，可匿名下载）的 `checkpoints/` 下。
 
 **模型概要：**
 
@@ -103,7 +103,7 @@ IAGD 对最强开源基线（Span-ASTE，修复协议 Macro）：**47.69 → 53.
 | 结构 | IAGD = DeBERTa-v3-base 编码器 + LLM 线索掩码注入 + 混合稀疏图扩散 + 10 类表填充头 |
 | 参数量 | **186.62 M** |
 | 精度/单文件 | FP32，每颗 `berttriplet.pt` ≈ 717 MB |
-| 权重清单 | `checkpoints/<domain>/seed{0,1,42,49,1000}/`，4 域 × 5 种子 |
+| 权重清单 | `checkpoints/{electronics,beauty,fashion,home}/seed{0,1,42,49,1000}/`，4 域 × 5 种子 |
 | 每颗附带 | `berttriplet.pt`、`run_config.json`、`dual_f1.json`（keepall+legacy F1）、`model_card_stub.json`、`training_metrics_*.json` |
 | 训练配置 | 冻结：α=0.15，K=20，T=10，lr 5e-4 / DeBERTa 2e-5，wd 0，batch 2×2，60 epoch |
 | 输入 | token 网格 + `llm_feature` 线索向量（768 维），max seq len 512 |
@@ -123,7 +123,7 @@ huggingface-cli download lilinaty/cuc-zc-IAGD \
   --local-dir ./iagd-ckpts
 ```
 
-Python：`from huggingface_hub import hf_hub_download; hf_hub_download("lilinaty/cuc-zc-IAGD", "checkpoints/electronics/seed0/berttriplet.pt")`；下载后把 `eval_f1.py --model_dir` 指到对应 `checkpoints/electronics/seed0` 目录。注意：权重为整模型 pickle（`torch.load(..., weights_only=False)`）；每颗的 keepall/legacy F1 见 `dual_f1.json`。
+Python：`from huggingface_hub import hf_hub_download; hf_hub_download("lilinaty/cuc-zc-IAGD", "checkpoints/electronics/seed0/berttriplet.pt")`；下载后把 `eval_f1.py --model_dir` 指到对应 `checkpoints/electronics/seed0` 目录。注意：权重为整模型 pickle（`torch.load(..., weights_only=False)`）；每颗的 keepall/legacy F1 见 `dual_f1.json`。仓库已公开，无需 token。
 
 ## 一分钟评测
 
