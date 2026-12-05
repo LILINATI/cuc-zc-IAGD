@@ -1,53 +1,102 @@
-# IAGD 开源整理区（`iagd_release`）
+# IAGD: LLM-Guided Implicit-Augmented Graph Diffusion for Aspect Sentiment Triplet Extraction
 
-**IAGD**：LLM-Guided Implicit-Augmented Graph Diffusion，用于 DMASTE 上的方面–观点–情感三元组抽取（显式 + 隐式）。
+Official PyTorch implementation for the paper (under review, NEUCOM-D-26-14292):
 
-本目录是从 IMGCN 工作区**复制**出的发布草稿（Step 0）：不迁移、不删除原实验。目标是一套可对外的 **代码 + 标准套权重清单 + keepall 评测协议 + 主表数字**。
+> *IAGD: An LLM-Guided Implicit-Augmented Graph Diffusion Model for Aspect Sentiment Triplet Extraction*
 
-## 先读
+IAGD extracts **(aspect, opinion, sentiment)** triplets — including **implicit aspects/opinions** — from the DMASTE benchmark (Electronics / Fashion / Home / Beauty), using a DeBERTa-v3-base backbone with LLM-derived implicit cues and hybrid graph diffusion.
 
-| 文档 | 内容 |
+**[中文说明 (README in Chinese)](docs/README_zh.md)**
+
+---
+
+## ⚠️ Found and fixed an evaluation bug in the original DMASTE codebase
+
+While reproducing the DMASTE evaluation pipeline, we found a **decoding defect in the triplet extraction step** of the official-style evaluation code (`Metric.find_triplet`). This bug **systematically under-reports F1** for models that predict implicit triplets — and it silently affects any work that inherits this decoding logic.
+
+**Root cause.** During the implicit pairing stages (implicit aspect × explicit opinion; explicit aspect × implicit opinion), the decoder executes an early `break` after the *first* successful pairing of each implicit slot:
+
+```python
+break  # implicit aspect usually matches only one opinion
+```
+
+Gold annotations, however, may contain several triplets per sentence that share one implicit (NULL) aspect with *different* opinions. Set-based triplet F1 requires every decoded correct triple to enter the prediction set \(\hat{Y}\); the `break` truncates \(\hat{Y}\), so **recall (and the metric overall) is biased downward**, especially on implicit-dense domains such as Beauty.
+
+**Fix.** Delete the two `break` statements; keep everything else (explicit-first priority, span-occupancy `matched_*` sets) unchanged. We call the corrected decoding **keepall**. In this repo:
+
+| File | Role |
 |------|------|
-| [`docs/keepall_f1_eval_bug.md`](docs/keepall_f1_eval_bug.md) | 隐式 F1 提前 `break` 的诊断与 keepall 修正（**必读**） |
-| [`RELEASE.md`](RELEASE.md) | 冻结超参 / 种子 / 权重来源 |
-| [`docs/QUICKSTART.md`](docs/QUICKSTART.md) | 环境、评测、训练一例 |
-| [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | 模型卡摘要 |
-| [`docs/OPEN_SOURCE_CHECKLIST.md`](docs/OPEN_SOURCE_CHECKLIST.md) | 推 GitHub / HF 前清单 |
-| [`results/main_table_keepall.md`](results/main_table_keepall.md) | keepall 主表 |
+| `code/utils.py` | **Default** training/evaluation metric — keepall (fixed) |
+| `code/utils_legacy_break.py` | Original early-`break` behavior, for reproducing legacy numbers |
+| `code/eval_f1.py` | Scores the same checkpoint under **both** protocols (`dual_f1.json`) |
 
-## 主表（keepall，五种子均值）
+**Verification.**
+1. *Controlled A/B on identical weights* — the same 20 checkpoints are scored under legacy and keepall; the only behavioural difference is the two `break` lines.
+2. *Consistent direction across seeds & domains* — all 5 seeds × 4 domains improve (per-seed table in `results/per_seed_keepall.md`), so the gap is protocol, not noise.
+3. *Sanity of the remaining logic* — span-occupancy and explicit-first priority are untouched, i.e. no double counting is introduced.
+
+**Before / after (5-seed mean ± sample std, same checkpoints):**
+
+| Domain | legacy F1 (buggy) | keepall F1 (fixed) | Δ |
+|--------|------------------:|-------------------:|---|
+| Electronics | 52.64 ± 0.56 | **54.33 ± 0.44** | +1.7 |
+| Fashion | 54.30 ± 0.53 | **55.95 ± 0.42** | +1.7 |
+| Home | 51.96 ± 0.88 | **53.78 ± 1.12** | +1.8 |
+| Beauty | 48.18 ± 1.28 | **51.22 ± 1.20** | +3.0 |
+
+Full diagnosis: [`docs/keepall_f1_eval_bug.md`](docs/keepall_f1_eval_bug.md). If you reuse table-filling + implicit-token decoding, please check whether your evaluation truncates implicit pairs.
+
+---
+
+## Metrics: what "keepall F1" means
+
+- **Triplet F1 (set-based).** Per sentence, decoded triplets form a set \(\hat{Y}\), gold triplets form \(Y\). \(P = |\hat{Y}\cap Y|/|\hat{Y}|\), \(R = |\hat{Y}\cap Y|/|Y|\), \(F1 = 2PR/(P+R)\), micro-averaged over the test set.
+- **keepall F1 (default).** Triplet F1 where the decoder keeps **all** valid implicit pairings (bug fixed).
+- **legacy F1 / original F1.** The same metric computed with the original early-`break` decoding; provided only for comparing against historical numbers.
+
+All reported numbers in this README and in `results/` are **keepall F1** unless stated otherwise.
+
+---
+
+## Main results (keepall F1, 5 seeds mean ± sample std)
 
 | Dataset | P | R | F1 |
-|---------|------|------|------|
+|---------|------:|------:|------:|
 | Electronics | 55.18 ± 0.78 | 53.53 ± 1.17 | **54.33 ± 0.44** |
 | Fashion | 54.94 ± 0.74 | 57.00 ± 0.85 | **55.95 ± 0.42** |
 | Home | 52.00 ± 2.96 | 55.89 ± 2.22 | **53.78 ± 1.12** |
 | Beauty | 50.99 ± 2.40 | 51.60 ± 2.73 | **51.22 ± 1.20** |
-| Macro F1 | | | **53.82** |
+| **Macro F1** | | | **53.82** |
 
-逐种子：[`results/per_seed_keepall.md`](results/per_seed_keepall.md)。  
-配置：α=0.15，K=20，T=10，wd=0，seeds `{0,1,42,49,1000}`。
+Protocol: one frozen config — α=0.15, K=20, T=10, lr=5e-4 (DeBERTa 2e-5), wd=0, batch 2×2, 60 epochs; seeds `{0, 1, 42, 49, 1000}`. Per-seed numbers: [`results/per_seed_keepall.md`](results/per_seed_keepall.md).
 
-## 布局
+---
 
-| 路径 | 内容 |
-|------|------|
-| `code/` | 训练与评测；默认 `utils.py` = **keepall**；`utils_legacy_break.py` = 旧行为 |
-| `configs/standard_5seeds.yaml` | 主表超参 |
-| `checkpoints/<domain>/seed*/` | 20 个标准套权重 + `dual_f1.json` |
-| `data/` | 布局说明；DMASTE / DeBERTa 用软链挂接（不整包复制） |
-| `results/` | 主表与逐种子数字 |
-| `pred_cache/` | 前向缓存归档（改 Metric 时免 GPU） |
-| `scripts/` | 挂数据、灌权重、灌/读 pred_cache |
-| `requirements.txt` | Python 依赖草稿 |
+## Repository layout
 
-## 一分钟评测
+```
+code/                 training + evaluation (utils.py = keepall by default)
+configs/              frozen standard config (standard_5seeds.yaml)
+docs/                 bug report, quickstart, model card, checklist (Chinese docs)
+results/              main table, per-seed keepall/legacy numbers
+pred_cache/           optional forward-pass cache for CPU re-scoring
+data/README.md        dataset layout (DMASTE + DeBERTa, not bundled)
+checkpoints/          → hosted on Hugging Face (see below)
+```
+
+## Checkpoints
+
+The 20 standard-suite checkpoints (4 domains × 5 seeds, `berttriplet.pt` + configs + per-checkpoint `dual_f1.json`) are hosted at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** under `checkpoints/`.
+
+## Requirements
+
+- Python 3.10, PyTorch (CUDA), Transformers, see `requirements.txt`
+- Data: DMASTE splits (`data/DM/<domain>/{train,dev,test}.json` + `llm_feature/`), not bundled — see [`data/README.md`](data/README.md)
+- Backbone: `microsoft/deberta-v3-base` (downloaded separately, not bundled)
+
+## Quick start: evaluate one checkpoint (both protocols)
 
 ```bash
-cd iagd_release
-bash scripts/link_local_data.sh
-pip install -r requirements.txt   # 或使用已有含 torch/transformers 的环境
-
 cd code
 python eval_f1.py \
   --dataset electronics --seed 0 \
@@ -56,20 +105,24 @@ python eval_f1.py \
   --bert_model_path ../data/local/deberta-v3-base
 ```
 
-默认写出 legacy / keepall 双分到该权重目录的 `dual_f1.json`。更多步骤见 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)。
+Writes `dual_f1.json` (legacy + keepall) into the checkpoint directory. With a dumped `pred_cache` you can re-score on CPU via `--cache_path ... --from_cache`. More: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
-## 评测协议
+## Training from scratch
 
-- **默认 keepall**：隐式匹配不提前 `break`，与集合式三元组 F1 一致。  
-- **legacy**：历史脚本行为，仅用于对照旧数字。  
-详情与数量级抬升见 [`docs/keepall_f1_eval_bug.md`](docs/keepall_f1_eval_bug.md)。
+Use the frozen hyper-parameters (do **not** rely on `main.py` argparse defaults):
 
-## 与 GitHub / Hugging Face
+```bash
+cd code
+python main.py --mode train --dataset electronics --seed 0 \
+  # remaining flags from ../configs/standard_5seeds.yaml
+```
 
-- **GitHub**：以本目录 `code/` + `configs/` + `docs/` + `results/`（数字）为起点，按 checklist 去本机路径与内部脚本。  
-- **Hugging Face**：上传 `checkpoints/`；数据与 backbone 按许可另链。  
-- **LICENSE / CITATION**：尚未选定；见 checklist。
+## License & citation
 
-## 许可与数据
+License TBD (before public release, see `docs/OPEN_SOURCE_CHECKLIST.md`). Citation entry will be added upon acceptance. DMASTE data, LLM cue features, and DeBERTa weights follow their own licenses and are not redistributed here.
 
-代码许可待定。DMASTE、LLM cue 特征与 DeBERTa 权重**不默认捆绑**；使用与再分发须遵守各自条款（[`data/README.md`](data/README.md)）。
+---
+
+### 中文版
+
+详细中文说明（含 keepall 缺陷完整分析）：[`docs/README_zh.md`](docs/README_zh.md)
