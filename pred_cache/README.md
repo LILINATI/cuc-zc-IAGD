@@ -44,7 +44,8 @@ pred_cache/
 ### 写入（需 GPU，对标准套）
 
 ```bash
-cd /media/nerf/linux/SFZH/zc/IMGCN/iagd_release
+# 从仓库根目录运行：
+cd iagd_release   # 或你的仓库克隆目录
 bash scripts/dump_pred_cache_standard5.sh
 ```
 
