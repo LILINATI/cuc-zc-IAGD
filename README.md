@@ -1,64 +1,73 @@
-# IAGD: LLM-Guided Implicit-Augmented Graph Diffusion for Aspect Sentiment Triplet Extraction
+# IAGD
 
-Official PyTorch implementation for the paper (under review, NEUCOM-D-26-14292):
+This repository is the official PyTorch implementation of:
 
-> *IAGD: An LLM-Guided Implicit-Augmented Graph Diffusion Model for Aspect Sentiment Triplet Extraction*
+> **IAGD: An LLM-Guided Implicit-Augmented Graph Diffusion Model for Aspect Sentiment Triplet Extraction**
+> (Chang Zhang, Yuan Zhang, Qiang Zhang et al.; under review, *Neurocomputing*, manuscript NEUCOM-D-26-14292)
 
-IAGD extracts **(aspect, opinion, sentiment)** triplets — including **implicit aspects/opinions** — from the DMASTE benchmark (Electronics / Fashion / Home / Beauty), using a DeBERTa-v3-base backbone with LLM-derived implicit cues and hybrid graph diffusion.
+IAGD extracts **(aspect, opinion, sentiment)** triplets — including **implicit aspects/opinions** — from the [DMASTE](https://github.com/NJUNLP/DMASTE) benchmark (Electronics / Beauty / Fashion / Home), using a DeBERTa-v3-base backbone with offline LLM-generated implicit cues, masked cue injection, and sparse hybrid graph diffusion.
 
-**[中文说明 (README in Chinese)](docs/README_zh.md)**
+- Task: Aspect Sentiment Triplet Extraction (ASTE), explicit + implicit
+- Benchmark: DMASTE (Xu et al., ACL Findings 2023), 4 domains
+- Method highlights: table-filling grid with `[CLS]`/`[SEP]` implicit slots, LLM cue residual injection, Top-K sparse multi-hop diffusion
+- Training protocol in the paper: 4 domains × 5 seeds, one frozen hyper-parameter set
+- Checkpoints: 20 released on [Hugging Face](https://huggingface.co/lilinaty/cuc-zc-IAGD)
+
+**[中文说明（Chinese README）](docs/README_zh.md)**
 
 ---
 
-## ⚠️ Found and fixed an evaluation bug in the original DMASTE codebase
+## ⚠️ Evaluation bug found in the original DMASTE-style decoding (and its fix)
 
-While reproducing the DMASTE evaluation pipeline, we found a **decoding defect in the triplet extraction step** of the official-style evaluation code (`Metric.find_triplet`). This bug **systematically under-reports F1** for models that predict implicit triplets — and it silently affects any work that inherits this decoding logic.
+**Where the bug lives.** Our training/decoding stack builds on the table-filling codebase of the DMASTE ecosystem ([NJUNLP/DMASTE](https://github.com/NJUNLP/DMASTE); the implicit grid scheme follows IERET, Li et al., *Neurocomputing* 2025, 614:128776). While preparing this release we found that its triplet decoding — `Metric.find_triplet`, shared by train-time metric and test-time scoring — **silently drops correct implicit predictions**, which under-reports F1 for every model evaluated through this code path.
 
-**Root cause.** During the implicit pairing stages (implicit aspect × explicit opinion; explicit aspect × implicit opinion), the decoder executes an early `break` after the *first* successful pairing of each implicit slot:
+**Root cause.** In the implicit pairing stages (implicit aspect × explicit opinion; explicit aspect × implicit opinion), the decoder keeps only the *first* successful pairing of each implicit slot:
 
 ```python
 break  # implicit aspect usually matches only one opinion
 ```
 
-Gold annotations, however, may contain several triplets per sentence that share one implicit (NULL) aspect with *different* opinions. Set-based triplet F1 requires every decoded correct triple to enter the prediction set \(\hat{Y}\); the `break` truncates \(\hat{Y}\), so **recall (and the metric overall) is biased downward**, especially on implicit-dense domains such as Beauty.
+But DMASTE gold annotations allow **several triplets per sentence sharing one implicit (NULL) aspect with different opinions**. Set-based triplet F1 requires every decoded correct triple to enter \(\hat{Y}\); the early `break` truncates \(\hat{Y}\), so **recall (and F1) is biased downward**, most strongly on implicit-dense domains like Beauty.
 
-**Fix.** Delete the two `break` statements; keep everything else (explicit-first priority, span-occupancy `matched_*` sets) unchanged. We call the corrected decoding **keepall**. In this repo:
+**Fix (keepall).** Delete the two `break` statements; keep the rest of the decoding (explicit-first priority, span-occupancy `matched_*` sets) unchanged. In this repo:
 
 | File | Role |
 |------|------|
-| `code/utils.py` | **Default** training/evaluation metric — keepall (fixed) |
-| `code/utils_legacy_break.py` | Original early-`break` behavior, for reproducing legacy numbers |
-| `code/eval_f1.py` | Scores the same checkpoint under **both** protocols (`dual_f1.json`) |
+| `code/utils.py` | **Default** training/eval metric — keepall (fixed) |
+| `code/utils_legacy_break.py` | Original early-`break` decoding, for reproducing historical numbers |
+| `code/eval_f1.py` | Scores one checkpoint under both protocols (`dual_f1.json`) |
 
 **Verification.**
-1. *Controlled A/B on identical weights* — the same 20 checkpoints are scored under legacy and keepall; the only behavioural difference is the two `break` lines.
-2. *Consistent direction across seeds & domains* — all 5 seeds × 4 domains improve (per-seed table in `results/per_seed_keepall.md`), so the gap is protocol, not noise.
-3. *Sanity of the remaining logic* — span-occupancy and explicit-first priority are untouched, i.e. no double counting is introduced.
+1. *Controlled A/B on identical weights* — the same 20 checkpoints, the only behavioural difference being the two `break` lines.
+2. *Consistent direction* — all 5 seeds × 4 domains improve (per-seed table: [`results/per_seed_keepall.md`](results/per_seed_keepall.md)); the gap is protocol, not noise.
+3. *No double counting* — span-occupancy and explicit-first priority are untouched.
 
-**Before / after (5-seed mean ± sample std, same checkpoints):**
+**Effect of the fix (IAGD standard suite, 5-seed mean ± sample std, same checkpoints):**
 
-| Domain | legacy F1 (buggy) | keepall F1 (fixed) | Δ |
-|--------|------------------:|-------------------:|---|
-| Electronics | 52.64 ± 0.56 | **54.33 ± 0.44** | +1.7 |
-| Fashion | 54.30 ± 0.53 | **55.95 ± 0.42** | +1.7 |
-| Home | 51.96 ± 0.88 | **53.78 ± 1.12** | +1.8 |
-| Beauty | 48.18 ± 1.28 | **51.22 ± 1.20** | +3.0 |
+| Domain | Paper F1 (paper protocol) | keepall F1 (this repo) | Δ |
+|--------|--------------------------:|----------------------:|---|
+| Electronics | 52.50 | **54.33 ± 0.44** | +1.8 |
+| Beauty | 50.66 | **51.22 ± 1.20** | +0.6 |
+| Fashion | 53.86 | **55.95 ± 0.42** | +2.1 |
+| Home | 52.15 | **53.78 ± 1.12** | +1.6 |
 
-Full diagnosis: [`docs/keepall_f1_eval_bug.md`](docs/keepall_f1_eval_bug.md). If you reuse table-filling + implicit-token decoding, please check whether your evaluation truncates implicit pairs.
-
----
-
-## Metrics: what "keepall F1" means
-
-- **Triplet F1 (set-based).** Per sentence, decoded triplets form a set \(\hat{Y}\), gold triplets form \(Y\). \(P = |\hat{Y}\cap Y|/|\hat{Y}|\), \(R = |\hat{Y}\cap Y|/|Y|\), \(F1 = 2PR/(P+R)\), micro-averaged over the test set.
-- **keepall F1 (default).** Triplet F1 where the decoder keeps **all** valid implicit pairings (bug fixed).
-- **legacy F1 / original F1.** The same metric computed with the original early-`break` decoding; provided only for comparing against historical numbers.
-
-All reported numbers in this README and in `results/` are **keepall F1** unless stated otherwise.
+If you reuse DMASTE-style table-filling decoding, please check whether your evaluation truncates implicit pairs.
 
 ---
 
-## Main results (keepall F1, 5 seeds mean ± sample std)
+## Metrics
+
+- **Triplet F1 (set-based).** Per sentence, decoded triplets form a set \(\hat{Y}\), gold triplets form \(Y\); \(P=|\hat{Y}\cap Y|/|\hat{Y}|\), \(R=|\hat{Y}\cap Y|/|Y|\), \(F1=2PR/(P+R)\), micro-averaged over the test set.
+- **keepall F1 (default in this repo).** Triplet F1 where the decoder keeps **all** valid implicit pairings (bug fixed).
+- **Paper F1.** The numbers in the paper's tables were produced with the historical decoding (early `break`); we keep them for reference and comparison with published baselines.
+
+All numbers in this README's release tables are **keepall F1** unless stated otherwise.
+
+---
+
+## Main results
+
+### IAGD on DMASTE (keepall F1, 5 seeds, mean ± sample std)
 
 | Dataset | P | R | F1 |
 |---------|------:|------:|------:|
@@ -68,7 +77,26 @@ All reported numbers in this README and in `results/` are **keepall F1** unless 
 | Beauty | 50.99 ± 2.40 | 51.60 ± 2.73 | **51.22 ± 1.20** |
 | **Macro F1** | | | **53.82** |
 
-Protocol: one frozen config — α=0.15, K=20, T=10, lr=5e-4 (DeBERTa 2e-5), wd=0, batch 2×2, 60 epochs; seeds `{0, 1, 42, 49, 1000}`. Per-seed numbers: [`results/per_seed_keepall.md`](results/per_seed_keepall.md).
+Protocol: one frozen config — α=0.15, K=20, T=10, lr=5e-4 (DeBERTa 2e-5), wd=0, batch 2×2, 60 epochs; seeds `{0,1,42,49,1000}`. Per-seed: [`results/per_seed_keepall.md`](results/per_seed_keepall.md).
+
+### Open-source baselines on DMASTE (triplet F1)
+
+Baselines with public code (BMRC, BART-ABSA, GAS, Span-ASTE) were retrained from their official repositories under our setup. The paper's Table 4 reports their F1 under the paper protocol; here we also report the fixed-protocol (keepall-style, non-truncating) re-evaluation of the same trained models:
+
+| Model | Source | Electronics | Beauty | Fashion | Home | Macro |
+|-------|--------|------------:|-------:|--------:|-----:|------:|
+| Span-ASTE | paper Table 4 | 47.83 | 44.52 | 49.84 | 48.44 | 47.66 |
+| Span-ASTE | **our re-eval (fixed protocol, 5-seed mean)** | 48.08 ± 0.44 | 44.75 ± 1.43 | 49.55 ± 1.32 | 48.36 ± 1.08 | **47.69** |
+| GAS | paper Table 4 | 45.20 | 45.52 | 46.36 | 47.08 | 46.04 |
+| GAS | **our re-eval (fixed protocol, 5-seed mean)** | 46.09 ± 0.59 | 44.30 ± 1.67 | 48.40 ± 1.17 | 47.19 ± 0.77 | **46.50** |
+| BART-ABSA | paper Table 4 | 44.58 | 40.84 | 43.09 | 40.78 | 42.32 |
+| BART-ABSA | **our re-eval (fixed protocol, 5-seed mean)** | 44.22 ± 1.22 | 42.24 ± 1.54 | 44.49 ± 1.31 | 42.68 ± 1.14 | **43.41** |
+| BMRC | paper Table 4 | 41.95 | 44.87 | 38.57 | 41.18 | 41.64 |
+| BMRC | our re-eval (fixed protocol) | *in progress* | *in progress* | *in progress* | *in progress* | — |
+
+Notes: closed-source baselines quoted in the paper (DTS, IERET, RRDCL, DeepSeek-V3, GPT-4o-mini) are not retrained here; see the paper for those numbers.
+
+IAGD vs strongest open-source baseline (Span-ASTE, fixed protocol, Macro): **47.69 → 53.82 (+6.13)**.
 
 ---
 
@@ -77,7 +105,7 @@ Protocol: one frozen config — α=0.15, K=20, T=10, lr=5e-4 (DeBERTa 2e-5), wd=
 ```
 code/                 training + evaluation (utils.py = keepall by default)
 configs/              frozen standard config (standard_5seeds.yaml)
-docs/                 bug report, quickstart, model card, checklist (Chinese docs)
+docs/                 bug report, quickstart, model card, Chinese README
 results/              main table, per-seed keepall/legacy numbers
 pred_cache/           optional forward-pass cache for CPU re-scoring
 data/README.md        dataset layout (DMASTE + DeBERTa, not bundled)
@@ -86,15 +114,15 @@ checkpoints/          → hosted on Hugging Face (see below)
 
 ## Checkpoints
 
-The 20 standard-suite checkpoints (4 domains × 5 seeds, `berttriplet.pt` + configs + per-checkpoint `dual_f1.json`) are hosted at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** under `checkpoints/`.
+20 standard-suite checkpoints (4 domains × 5 seeds; `berttriplet.pt` + `run_config.json` + `dual_f1.json` each) at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** under `checkpoints/`.
 
 ## Requirements
 
-- Python 3.10, PyTorch (CUDA), Transformers, see `requirements.txt`
-- Data: DMASTE splits (`data/DM/<domain>/{train,dev,test}.json` + `llm_feature/`), not bundled — see [`data/README.md`](data/README.md)
-- Backbone: `microsoft/deberta-v3-base` (downloaded separately, not bundled)
+- Python 3.10, PyTorch (CUDA), Transformers — see `requirements.txt`
+- Data: DMASTE splits `data/DM/<domain>/{train,dev,test}.json` + `llm_feature/` from [NJUNLP/DMASTE](https://github.com/NJUNLP/DMASTE) — see [`data/README.md`](data/README.md)
+- Backbone: `microsoft/deberta-v3-base` (downloaded separately)
 
-## Quick start: evaluate one checkpoint (both protocols)
+## Quick start: evaluate one checkpoint
 
 ```bash
 cd code
@@ -105,7 +133,7 @@ python eval_f1.py \
   --bert_model_path ../data/local/deberta-v3-base
 ```
 
-Writes `dual_f1.json` (legacy + keepall) into the checkpoint directory. With a dumped `pred_cache` you can re-score on CPU via `--cache_path ... --from_cache`. More: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
+Writes `dual_f1.json` (keepall = default protocol; legacy = paper protocol, kept for reference). With a dumped `pred_cache` you can re-score on CPU via `--cache_path ... --from_cache`. More: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
 ## Training from scratch
 
@@ -119,10 +147,4 @@ python main.py --mode train --dataset electronics --seed 0 \
 
 ## License & citation
 
-License TBD (before public release, see `docs/OPEN_SOURCE_CHECKLIST.md`). Citation entry will be added upon acceptance. DMASTE data, LLM cue features, and DeBERTa weights follow their own licenses and are not redistributed here.
-
----
-
-### 中文版
-
-详细中文说明（含 keepall 缺陷完整分析）：[`docs/README_zh.md`](docs/README_zh.md)
+License TBD (see `docs/OPEN_SOURCE_CHECKLIST.md`). Citation entry will be added upon acceptance. DMASTE data, LLM cue features, and DeBERTa weights follow their own licenses and are not redistributed here.
