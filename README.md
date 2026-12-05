@@ -114,7 +114,36 @@ checkpoints/          → hosted on Hugging Face (see below)
 
 ## Checkpoints
 
-20 standard-suite checkpoints (4 domains × 5 seeds; `berttriplet.pt` + `run_config.json` + `dual_f1.json` each) at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** under `checkpoints/`.
+All 20 standard-suite checkpoints are hosted at **<https://huggingface.co/lilinaty/cuc-zc-IAGD>** under `checkpoints/`.
+
+**Model summary:**
+
+| Item | Value |
+|------|-------|
+| Architecture | IAGD = DeBERTa-v3-base encoder + LLM-cue mask injection + hybrid sparse graph diffusion + 10-class table-filling head |
+| Parameters | **186.62 M** |
+| Precision / file size | FP32, `berttriplet.pt` ≈ 717 MB per checkpoint |
+| Checkpoints | `checkpoints/<domain>/seed{0,1,42,49,1000}/` — 4 domains × 5 seeds |
+| Per-checkpoint files | `berttriplet.pt`, `run_config.json`, `dual_f1.json` (keepall + legacy F1), `model_card_stub.json`, `training_metrics_*.json` |
+| Training config | frozen: α=0.15, K=20, T=10, lr 5e-4 / DeBERTa 2e-5, wd 0, batch 2×2, 60 epochs |
+| Input | token grid + `llm_feature` cue vectors (768-d), max seq len 512 |
+| Output | 10-class word-pair grid → (aspect, opinion, sentiment) triplets incl. implicit via `[CLS]`/`[SEP]` slots |
+
+**Direct download examples:**
+
+```bash
+# single checkpoint
+huggingface-cli download lilinaty/cuc-zc-IAGD \
+  checkpoints/electronics/seed0/berttriplet.pt \
+  --local-dir ./ckpt
+
+# or the whole suite (~14 GB)
+huggingface-cli download lilinaty/cuc-zc-IAGD \
+  --include "checkpoints/*" \
+  --local-dir ./iagd-ckpts
+```
+
+In Python: `from huggingface_hub import hf_hub_download; hf_hub_download("lilinaty/cuc-zc-IAGD", "checkpoints/electronics/seed0/berttriplet.pt")`. Then point `--model_dir` of `eval_f1.py` at the downloaded `checkpoints/electronics/seed0` directory. Note: the checkpoints are state-dict-pickled full models (`torch.load(..., weights_only=False)`); per-file keepall/legacy F1 is in each `dual_f1.json`.
 
 ## Requirements
 
