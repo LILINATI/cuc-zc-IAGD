@@ -1,0 +1,122 @@
+[
+  {
+    "domain": "Beauty",
+    "seed": 0,
+    "keepall_f1": 51.49,
+    "legacy_f1": 46.91
+  },
+  {
+    "domain": "Beauty",
+    "seed": 1,
+    "keepall_f1": 49.09,
+    "legacy_f1": 46.74
+  },
+  {
+    "domain": "Beauty",
+    "seed": 1000,
+    "keepall_f1": 51.91,
+    "legacy_f1": 48.61
+  },
+  {
+    "domain": "Beauty",
+    "seed": 42,
+    "keepall_f1": 51.78,
+    "legacy_f1": 49.38
+  },
+  {
+    "domain": "Beauty",
+    "seed": 49,
+    "keepall_f1": 51.83,
+    "legacy_f1": 49.28
+  },
+  {
+    "domain": "electronics",
+    "seed": 0,
+    "keepall_f1": 54.39,
+    "legacy_f1": 52.93
+  },
+  {
+    "domain": "electronics",
+    "seed": 1,
+    "keepall_f1": 53.93,
+    "legacy_f1": 51.93
+  },
+  {
+    "domain": "electronics",
+    "seed": 1000,
+    "keepall_f1": 54.74,
+    "legacy_f1": 52.64
+  },
+  {
+    "domain": "electronics",
+    "seed": 42,
+    "keepall_f1": 53.83,
+    "legacy_f1": 52.32
+  },
+  {
+    "domain": "electronics",
+    "seed": 49,
+    "keepall_f1": 54.77,
+    "legacy_f1": 53.38
+  },
+  {
+    "domain": "fashion",
+    "seed": 0,
+    "keepall_f1": 56.24,
+    "legacy_f1": 54.6
+  },
+  {
+    "domain": "fashion",
+    "seed": 1,
+    "keepall_f1": 56.07,
+    "legacy_f1": 55.06
+  },
+  {
+    "domain": "fashion",
+    "seed": 1000,
+    "keepall_f1": 55.22,
+    "legacy_f1": 54.08
+  },
+  {
+    "domain": "fashion",
+    "seed": 42,
+    "keepall_f1": 56.21,
+    "legacy_f1": 53.72
+  },
+  {
+    "domain": "fashion",
+    "seed": 49,
+    "keepall_f1": 55.99,
+    "legacy_f1": 54.04
+  },
+  {
+    "domain": "home",
+    "seed": 0,
+    "keepall_f1": 54.06,
+    "legacy_f1": 51.65
+  },
+  {
+    "domain": "home",
+    "seed": 1,
+    "keepall_f1": 52.13,
+    "legacy_f1": 51.1
+  },
+  {
+    "domain": "home",
+    "seed": 1000,
+    "keepall_f1": 53.25,
+    "legacy_f1": 51.62
+  },
+  {
+    "domain": "home",
+    "seed": 42,
+    "keepall_f1": 54.94,
+    "legacy_f1": 52.02
+  },
+  {
+    "domain": "home",
+    "seed": 49,
+    "keepall_f1": 54.53,
+    "legacy_f1": 53.42
+  }
+]

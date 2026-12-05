@@ -1,0 +1,30 @@
+{
+  "protocol": "keepall",
+  "hparams": {
+    "ppr_alpha": 0.15,
+    "topk": 20,
+    "diffusion_iter": 10,
+    "learning_rate": 0.0005,
+    "bert_lr": 2e-05,
+    "weight_decay": 0.0,
+    "batch_size": 2,
+    "accumulation_steps": 2,
+    "epochs": 60,
+    "emb_dropout": 0.5,
+    "noise_scale": 0.03
+  },
+  "seeds": [0, 1, 42, 49, 1000],
+  "means": {
+    "electronics": {"n": 5, "P": 55.18, "P_std": 0.78, "R": 53.53, "R_std": 1.17, "F1": 54.33, "F1_std": 0.44},
+    "fashion": {"n": 5, "P": 54.94, "P_std": 0.74, "R": 57.00, "R_std": 0.85, "F1": 55.95, "F1_std": 0.42},
+    "home": {"n": 5, "P": 52.00, "P_std": 2.96, "R": 55.89, "R_std": 2.22, "F1": 53.78, "F1_std": 1.12},
+    "Beauty": {"n": 5, "P": 50.99, "P_std": 2.40, "R": 51.60, "R_std": 2.73, "F1": 51.22, "F1_std": 1.20}
+  },
+  "macro_F1": 53.82,
+  "source_packs": {
+    "electronics_fashion_home": "retune/runs/main_5seeds_20261127_122944",
+    "Beauty": "retune/runs/beauty_main5_20261203",
+    "eval_job": "main5_keepall_eval_20261204"
+  },
+  "note": "P/R/F1 are percent. std is sample std (n-1)."
+}

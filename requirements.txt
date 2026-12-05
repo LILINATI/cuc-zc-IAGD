@@ -1,0 +1,8 @@
+# IAGD standard-suite runtime (eval + train). Pin loosely; exact wheels vary by CUDA.
+torch>=2.0
+transformers>=4.30,<4.46
+numpy>=1.23
+scikit-learn>=1.0
+tqdm>=4.64
+tensorboard>=2.10
+PyYAML>=6.0

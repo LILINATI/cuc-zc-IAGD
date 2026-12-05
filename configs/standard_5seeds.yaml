@@ -1,0 +1,27 @@
+# 标准套：主表发布配置（与实测 keepall 权重一致）
+name: standard_5seeds
+description: DMASTE IAGD standard suite; five seeds; keepall eval default
+datasets: [electronics, fashion, home, Beauty]
+seeds: [0, 1, 42, 49, 1000]
+hparams:
+  batch_size: 2
+  accumulation_steps: 2
+  epochs: 60
+  bert_lr: 2.0e-5
+  learning_rate: 5.0e-4
+  weight_decay: 0.0
+  topk: 20
+  ppr_alpha: 0.15
+  diffusion_iter: 10
+  emb_dropout: 0.5
+  noise_scale: 0.03
+  use_implicit_enhancement: true
+  use_hybrid_diffusion: true
+eval:
+  protocol: keepall
+  legacy_break_protocol: legacy
+data:
+  prefix: data/DM/
+  # external features: data/DM/<dataset>/llm_feature
+backbone:
+  bert_model_path: local/deberta-v3-base  # download separately; see data/README.md

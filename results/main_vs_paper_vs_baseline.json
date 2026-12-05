@@ -1,0 +1,55 @@
+{
+  "suite": {
+    "seeds": [0, 1, 42, 49, 1000],
+    "ppr_alpha": 0.15,
+    "topk": 20,
+    "diffusion_iter": 10,
+    "protocol_primary": "keepall",
+    "sources": {
+      "keepall": "iagd_release/results/main_table_keepall.json",
+      "paper_iagd": "retune/baselines/paper_table4.json",
+      "baseline_f1": "retune/baselines/paper_table4_models.json",
+      "open_baselines_seed0": "baseline_release/results/main_table_seed0.json"
+    }
+  },
+  "f1_overview": [
+    {"domain": "electronics", "paper_iagd": 52.50, "keepall": 54.33, "keepall_std": 0.44, "delta_vs_paper": 1.83, "f1_1st": 49.31, "f1_1st_model": "RRDCL", "delta_vs_1st": 5.02},
+    {"domain": "Beauty", "paper_iagd": 50.66, "keepall": 51.22, "keepall_std": 1.20, "delta_vs_paper": 0.56, "f1_1st": 48.50, "f1_1st_model": "RRDCL", "delta_vs_1st": 2.72},
+    {"domain": "fashion", "paper_iagd": 53.86, "keepall": 55.95, "keepall_std": 0.42, "delta_vs_paper": 2.09, "f1_1st": 51.41, "f1_1st_model": "RRDCL", "delta_vs_1st": 4.54},
+    {"domain": "home", "paper_iagd": 52.15, "keepall": 53.78, "keepall_std": 1.12, "delta_vs_paper": 1.63, "f1_1st": 51.26, "f1_1st_model": "RRDCL", "delta_vs_1st": 2.52}
+  ],
+  "macro": {
+    "paper_iagd": 52.29,
+    "keepall": 53.82,
+    "delta_vs_paper": 1.53,
+    "f1_1st_mean": 50.12,
+    "delta_vs_1st_mean": 3.70
+  },
+  "prf": {
+    "electronics": {
+      "paper_iagd": {"P": 55.97, "R": 49.59, "F1": 52.50},
+      "keepall": {"P": 55.18, "P_std": 0.78, "R": 53.53, "R_std": 1.17, "F1": 54.33, "F1_std": 0.44},
+      "table_1st_by_metric": {"P": 55.88, "R": 48.37, "F1": 49.31}
+    },
+    "Beauty": {
+      "paper_iagd": {"P": 52.51, "R": 48.42, "F1": 50.66},
+      "keepall": {"P": 50.99, "P_std": 2.40, "R": 51.60, "R_std": 2.73, "F1": 51.22, "F1_std": 1.20},
+      "table_1st_by_metric": {"P": 53.61, "R": 47.41, "F1": 48.50}
+    },
+    "fashion": {
+      "paper_iagd": {"P": 55.23, "R": 52.56, "F1": 53.86},
+      "keepall": {"P": 54.94, "P_std": 0.74, "R": 57.00, "R_std": 0.85, "F1": 55.95, "F1_std": 0.42},
+      "table_1st_by_metric": {"P": 54.01, "R": 49.59, "F1": 51.41}
+    },
+    "home": {
+      "paper_iagd": {"P": 55.15, "R": 49.46, "F1": 52.15},
+      "keepall": {"P": 52.00, "P_std": 2.96, "R": 55.89, "R_std": 2.22, "F1": 53.78, "F1_std": 1.12},
+      "table_1st_by_metric": {"P": 54.20, "R": 48.76, "F1": 51.26}
+    }
+  },
+  "legacy_same_ckpts": {
+    "note": "Same 20 checkpoints; only eval protocol differs.",
+    "macro_legacy": 51.77,
+    "macro_keepall": 53.82
+  }
+}
