@@ -145,6 +145,18 @@ huggingface-cli download lilinaty/cuc-zc-IAGD \
 
 In Python: `from huggingface_hub import hf_hub_download; hf_hub_download("lilinaty/cuc-zc-IAGD", "checkpoints/electronics/seed0/berttriplet.pt")`. Then point `--model_dir` of `eval_f1.py` at the downloaded `checkpoints/electronics/seed0` directory. Note: the checkpoints are state-dict-pickled full models (`torch.load(..., weights_only=False)`); per-file keepall/legacy F1 is in each `dual_f1.json`. The repo is public — no token needed.
 
+## Baseline checkpoints
+
+Reproduced open-source baselines (Span-ASTE, GAS, BART-ABSA, BMRC) with the same standard seeds **{0, 2, 4, 12, 14}** × 4 domains are also hosted in the same HF repo under `baselines/`:
+
+```bash
+huggingface-cli download lilinaty/cuc-zc-IAGD \
+  --include "baselines/*" \
+  --local-dir ./baseline-ckpts
+```
+
+Their five-seed overall F1 (R1.9 re-scored from predictions, mean ± sample std) is in [`results/standard_seeds_r19.md`](results/standard_seeds_r19.md). Note: RRDCL could not be reproduced faithfully and is reported from the original paper; see the response letter for details.
+
 ## Requirements
 
 - Python 3.10, PyTorch (CUDA), Transformers — see `requirements.txt`
