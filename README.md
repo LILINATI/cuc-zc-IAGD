@@ -44,15 +44,15 @@ But DMASTE gold annotations allow **several triplets per sentence sharing one im
 
 **Effect of the fix (IAGD standard suite, 5-seed mean ± sample std, same checkpoints):**
 
-| Domain | Paper F1 (paper protocol) | keepall F1 (this repo) | Δ keepall−paper | Best baseline F1#1 (RRDCL, paper Table 4) | Δ keepall−#1 |
-|--------|--------------------------:|----------------------:|---:|---:|---:|
-| Electronics | 52.50 | **54.33 ± 0.44** | +1.8 | 49.31 | +5.0 |
-| Beauty | 50.66 | **51.22 ± 1.20** | +0.6 | 48.50 | +2.7 |
-| Fashion | 53.86 | **55.95 ± 0.42** | +2.1 | 51.41 | +4.5 |
-| Home | 52.15 | **53.78 ± 1.12** | +1.6 | 51.26 | +2.5 |
-| **Macro** | 52.29 | **53.82** | +1.5 | 50.12 | **+3.7** |
+| Domain | Paper F1 (paper protocol) | keepall F1 (this repo) | Δ keepall−paper | Best baseline F1#1 (RRDCL, paper Table 4) | Δ keepall−#1 | 2nd-best baseline F1#2 (paper Table 4) | Δ keepall−#2 |
+|--------|--------------------------:|----------------------:|---:|---:|---:|---:|---:|
+| Electronics | 52.50 | **54.33 ± 0.44** | +1.8 | 49.31 | +5.0 | 48.72 (DTS) | +5.6 |
+| Beauty | 50.66 | **51.22 ± 1.20** | +0.6 | 48.50 | +2.7 | 47.93 (DTS) | +3.3 |
+| Fashion | 53.86 | **55.95 ± 0.42** | +2.1 | 51.41 | +4.5 | 50.60 (IERET) | +5.3 |
+| Home | 52.15 | **53.78 ± 1.12** | +1.6 | 51.26 | +2.5 | 50.31 (DTS) | +3.5 |
+| **Macro** | 52.29 | **53.82** | +1.5 | 50.12 | **+3.7** | 49.39 | **+4.4** |
 
-F1#1 is the highest non-IAGD F1 per domain in the (Beauty↔Fashion-corrected) paper Table 4 — RRDCL on all four domains; the macro #1 is the arithmetic mean over domains. Full P/R/F1 comparison: [`results/main_vs_paper_vs_baseline.md`](results/main_vs_paper_vs_baseline.md).
+F1#1/#2 are the highest / 2nd-highest non-IAGD F1 per domain in the (Beauty↔Fashion-corrected, re-computed) paper Table 4: #1 is RRDCL on all four domains; #2 is DTS on Electronics/Beauty/Home and IERET on Fashion (50.60 vs DTS 50.51). Macro #1/#2 are arithmetic means over domains. DTS and IERET have no public code, so no re-evaluated numbers exist for them (re-evaluated open-source baselines are in the baseline table below; their best, GAS 46.50, is still below DTS). Full P/R/F1 comparison: [`results/main_vs_paper_vs_baseline.md`](results/main_vs_paper_vs_baseline.md).
 
 If you reuse DMASTE-style table-filling decoding, please check whether your evaluation truncates implicit pairs.
 
