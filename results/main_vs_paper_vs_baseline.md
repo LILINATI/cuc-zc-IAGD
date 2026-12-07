@@ -90,4 +90,4 @@ R1.9 对 pred 重算 overall F1（`baseline_release/results/main_table_seed0.md`
 
 ## 一句话
 
-标准五种子 + keepall：宏均 **53.82**，相对论文 IAGD **+1.53**，相对最强基线宏均 **+3.70**；四域 keepall 均高于各自 F1#1（RRDCL）。
+标准五种子（`{0,2,4,12,14}`，R1.9 重算）+ keepall：IAGD 宏均 **53.82**，相对论文 IAGD **+1.53**；开源基线五种子重算宏均：Span-ASTE **47.69**、GAS **46.50**、BART-ABSA **43.41**、BMRC **41.19**（见 `standard_seeds_r19.md`）。四域 keepall 均高于各自 F1#1（RRDCL）。

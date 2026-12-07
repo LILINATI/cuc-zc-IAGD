@@ -92,7 +92,7 @@ Baselines with public code (BMRC, BART-ABSA, GAS, Span-ASTE) were retrained from
 | BART-ABSA | paper Table 4 | 44.58 | 40.84 | 43.09 | 40.78 | 42.32 |
 | BART-ABSA | **our re-eval (fixed protocol, 5-seed mean)** | 44.22 ± 1.22 | 42.24 ± 1.54 | 44.49 ± 1.31 | 42.68 ± 1.14 | **43.41** |
 | BMRC | paper Table 4 | 41.95 | 44.87 | 38.57 | 41.18 | 41.64 |
-| BMRC | our re-eval (fixed protocol) | *in progress* | *in progress* | *in progress* | *in progress* | — |
+| BMRC | **our re-eval (fixed protocol, 5-seed mean)** | 41.72 ± 0.52 | 38.45 ± 1.10 | 43.39 ± 0.57 | 41.20 ± 0.75 | **41.19** |
 
 Notes: closed-source baselines quoted in the paper (DTS, IERET, RRDCL, DeepSeek-V3, GPT-4o-mini) are not retrained here; see the paper for those numbers.
 
