@@ -44,12 +44,15 @@ But DMASTE gold annotations allow **several triplets per sentence sharing one im
 
 **Effect of the fix (IAGD standard suite, 5-seed mean ± sample std, same checkpoints):**
 
-| Domain | Paper F1 (paper protocol) | keepall F1 (this repo) | Δ |
-|--------|--------------------------:|----------------------:|---|
-| Electronics | 52.50 | **54.33 ± 0.44** | +1.8 |
-| Beauty | 50.66 | **51.22 ± 1.20** | +0.6 |
-| Fashion | 53.86 | **55.95 ± 0.42** | +2.1 |
-| Home | 52.15 | **53.78 ± 1.12** | +1.6 |
+| Domain | Paper F1 (paper protocol) | keepall F1 (this repo) | Δ keepall−paper | Best baseline F1#1 (RRDCL, paper Table 4) | Δ keepall−#1 |
+|--------|--------------------------:|----------------------:|---:|---:|---:|
+| Electronics | 52.50 | **54.33 ± 0.44** | +1.8 | 49.31 | +5.0 |
+| Beauty | 50.66 | **51.22 ± 1.20** | +0.6 | 48.50 | +2.7 |
+| Fashion | 53.86 | **55.95 ± 0.42** | +2.1 | 51.41 | +4.5 |
+| Home | 52.15 | **53.78 ± 1.12** | +1.6 | 51.26 | +2.5 |
+| **Macro** | 52.29 | **53.82** | +1.5 | 50.12 | **+3.7** |
+
+F1#1 is the highest non-IAGD F1 per domain in the (Beauty↔Fashion-corrected) paper Table 4 — RRDCL on all four domains; the macro #1 is the arithmetic mean over domains. Full P/R/F1 comparison: [`results/main_vs_paper_vs_baseline.md`](results/main_vs_paper_vs_baseline.md).
 
 If you reuse DMASTE-style table-filling decoding, please check whether your evaluation truncates implicit pairs.
 
